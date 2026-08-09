@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Inventory Manager</string>
+    <string name="login_title">Warehouse Login</string>
+    <string name="username_hint">Username</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button_text">Login</string>
+
+    <!-- Persistent Error Messages -->
+    <string name="error_empty_fields">Please enter both username and password.</string>
+    <string name="error_invalid_credentials">Invalid credentials. Please try again.</string>
+
+    <!-- Inventory Screen -->
+    <string name="inventory_title">Current Stock</string>
+    <string name="add_item_button">Add Item</string>
+</resources>
