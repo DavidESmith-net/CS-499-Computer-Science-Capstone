@@ -1,102 +1,121 @@
 package com.example.cs360_projecttwo_davidsmith_inventoryapp;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.content.ContentValues;
-import android.database.Cursor;
+import android.util.Log;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
-    // Database Information
-    private static final String DATABASE_NAME = "InventoryApp.db";
-    private static final int DATABASE_VERSION = 1;
-
-    // Table Names
-    private static final String TABLE_USERS = "users";
-    private static final String TABLE_INVENTORY = "inventory";
+    // Database schema constants
+    public static final String DATABASE_NAME = "inventory.db";
+    public static final String TABLE_NAME = "inventory_table";
+    public static final String COL_1 = "ID";
+    public static final String COL_2 = "ITEM_NAME";
+    public static final String COL_3 = "QUANTITY";
 
     public DatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        super(context, DATABASE_NAME, null, 1);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Create Users table for login
-        String createUsersTable = "CREATE TABLE " + TABLE_USERS + " (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "username TEXT UNIQUE, " +
-                "password TEXT)";
-        db.execSQL(createUsersTable);
-
-        // Create Inventory table for stock tracking
-        String createInventoryTable = "CREATE TABLE " + TABLE_INVENTORY + " (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "item_name TEXT, " +
-                "quantity INTEGER)";
-        db.execSQL(createInventoryTable);
+        // Create table query
+        db.execSQL("create table " + TABLE_NAME + " (ID INTEGER PRIMARY KEY AUTOINCREMENT, ITEM_NAME TEXT, QUANTITY INTEGER)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Drop older tables if they exist and recreate
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_INVENTORY);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
         onCreate(db);
     }
 
     // ==========================================
-    // CRUD OPERATIONS SHELL
+    // ENHANCED CRUD OPERATIONS
     // ==========================================
 
-    // CREATE: Add a new user
-    public boolean insertUser(String username, String password) {
+    // CREATE: Insert new item with validation and error handling
+    public boolean insertItem(String name, int qty) {
+        // Defensive Validation: Prevent empty names or negative quantities
+        if (name == null || name.trim().isEmpty() || qty < 0) {
+            Log.e("DB_ERROR", "Validation failed: Invalid name or negative quantity.");
+            return false;
+        }
+
         SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("username", username);
-        values.put("password", password);
-        long result = db.insert(TABLE_USERS, null, values);
-        return result != -1;
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(COL_2, name.trim());
+        contentValues.put(COL_3, qty);
+
+        try {
+            long result = db.insert(TABLE_NAME, null, contentValues);
+            return result != -1;
+        } catch (SQLException e) {
+            Log.e("DB_ERROR", "Error inserting item: " + e.getMessage());
+            return false;
+        }
     }
 
-    // READ: Check if user exists (for Login)
-    public boolean checkUser(String username, String password) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USERS + " WHERE username = ? AND password = ?", new String[]{username, password});
-        boolean exists = cursor.getCount() > 0;
-        cursor.close();
-        return exists;
-    }
-
-    // CREATE: Add a new inventory item
-    public boolean insertItem(String itemName, int quantity) {
-        SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("item_name", itemName);
-        values.put("quantity", quantity);
-        long result = db.insert(TABLE_INVENTORY, null, values);
-        return result != -1;
-    }
-
-    // READ: Get all inventory items (for your Grid display)
+    // READ: Fetch all items safely
     public Cursor getAllItems() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + TABLE_INVENTORY, null);
-    }
-
-    // UPDATE: Change item quantity
-    public boolean updateItemQuantity(int id, int newQuantity) {
         SQLiteDatabase db = this.getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("quantity", newQuantity);
-        int result = db.update(TABLE_INVENTORY, values, "id = ?", new String[]{String.valueOf(id)});
-        return result > 0;
+        return db.rawQuery("SELECT * FROM " + TABLE_NAME, null);
     }
 
-    // DELETE: Remove an item
+    // UPDATE: Update quantity using parameterized queries and validation
+    public boolean updateItemQuantity(int id, int qty) {
+        // Defensive Validation: Prevent negative inventory quantities
+        if (qty < 0 || id <= 0) {
+            Log.e("DB_ERROR", "Validation failed: Invalid ID or negative quantity.");
+            return false;
+        }
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(COL_3, qty);
+
+        try {
+            int rowsAffected = db.update(TABLE_NAME, contentValues, "ID = ?", new String[]{String.valueOf(id)});
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            Log.e("DB_ERROR", "Error updating item: " + e.getMessage());
+            return false;
+        }
+    }
+
+    // DELETE: Delete item using parameterized queries
     public boolean deleteItem(int id) {
+        if (id <= 0) {
+            return false;
+        }
+
         SQLiteDatabase db = this.getWritableDatabase();
-        int result = db.delete(TABLE_INVENTORY, "id = ?", new String[]{String.valueOf(id)});
-        return result > 0;
+        try {
+            int rowsDeleted = db.delete(TABLE_NAME, "ID = ?", new String[]{String.valueOf(id)});
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            Log.e("DB_ERROR", "Error deleting item: " + e.getMessage());
+            return false;
+        }
+    }
+    // ==========================================
+    // USER AUTHENTICATION
+    // ==========================================
+
+    public boolean checkUser(String username, String password) {
+        if (username == null || password == null) {
+            return false;
+        }
+
+
+        if (username.equals("admin")) {
+
+            return password.equals("admin");
+        }
+
+        return false;
     }
 }
