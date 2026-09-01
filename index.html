@@ -19,6 +19,9 @@
             background-color: var(--background-color);
             margin: 0;
             padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
         header {
             background-color: var(--primary-color);
@@ -37,10 +40,24 @@
             margin-top: 10px;
             color: #e2e8f0;
         }
+        .contact-info {
+            font-size: 1rem;
+            color: #cbd5e0;
+            margin-top: 5px;
+        }
+        .contact-info a {
+            color: #cbd5e0;
+            text-decoration: none;
+        }
+        .contact-info a:hover {
+            color: white;
+            text-decoration: underline;
+        }
         .container {
             width: 90%;
             max-width: 1000px;
             margin: 2rem auto;
+            flex: 1;
         }
         section {
             background: var(--card-bg);
@@ -88,6 +105,22 @@
         .btn-original:hover {
             background: var(--secondary-color);
         }
+        footer {
+            background-color: var(--primary-color);
+            color: #e2e8f0;
+            text-align: center;
+            padding: 2rem;
+            margin-top: auto;
+        }
+        footer a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        footer a:hover {
+            text-decoration: underline;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -95,11 +128,11 @@
     <header>
         <h1>David Smith</h1>
         <p>Data Engineer | Backend Architecture & Database Specialist</p>
+        <p class="contact-info"><a href="mailto:davidsmith.dataeng@gmail.com">davidsmith.dataeng@gmail.com</a> | Florence, AL</p>
     </header>
 
     <div class="container">
         
-        <!-- Professional Self-Assessment -->
         <section id="self-assessment">
             <h2>Professional Self-Assessment</h2>
             <p>After many years of working in labor jobs and the retail industry, I decided to go back to school to receive my Bachelor of Science in Computer Science through Southern New Hampshire University. Although my professional background is non-traditional compared to most entering the tech industry, my work experience in high-volume inventory operations has given me the opportunity to learn and perfect the skills I need to build robust data systems. Working in these fields for many years, I have learned to meticulously track physical data points, maintain flawless organizational workflows, and think on my feet to solve logistical bottlenecks. The exactness I gained from material logistics and retail inventory directly translates to my proficiency in breaking down complex backend architecture, optimizing database schemas, and maintaining reliable data flow.</p>
@@ -114,7 +147,6 @@
             <p>When I combine my technical skill set with the strong communication, reliability, and exactness I have honed over my professional career, I am ready to engineer excellent, secure, and scalable data solutions in the tech world. Please enjoy the artifacts and stories that follow as evidence of my professional journey and technical expertise.</p>
         </section>
 
-        <!-- Code Review -->
         <section id="code-review">
             <h2>Architecture & Security Code Review</h2>
             <p>Before performing the enhancements below, I conducted an in-depth code review of a legacy Android application. In this review, I assessed the existing data structures, identified critical areas to improve database security, and created a roadmap to refactor the application into a hardened, production-ready product with secure data flow.</p>
@@ -123,7 +155,6 @@
             </div>
         </section>
 
-        <!-- Technical Artifacts -->
         <section id="artifacts">
             <h2>Technical Artifacts: Database Optimization & System Refactoring</h2>
             <p>These artifacts represent the systematic restructuring of a mobile inventory application. Through these enhancements, you will see significant improvements in backend architecture, algorithmic data validation, and database security hardening. Feel free to view the legacy code before improvements were implemented:</p>
@@ -164,5 +195,10 @@
         </section>
 
     </div>
+
+    <footer>
+        <p>David Smith | <a href="mailto:davidsmith.dataeng@gmail.com">davidsmith.dataeng@gmail.com</a> | (256) 366-6143</p>
+        <p><a href="https://davidesmith-net.github.io/CS-499-Computer-Science-Capstone/" target="_blank" rel="noopener noreferrer">View Full ePortfolio Directory</a></p>
+    </footer>
 </body>
 </html>
